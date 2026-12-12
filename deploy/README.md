@@ -1,0 +1,1 @@
+Run `influx -import -path` only with a suitable Influx import format; for this plain SQL file, execute each line separately with `influx -execute`. Install the service with `sudo install -m 644 deploy/iot-collector.service /etc/systemd/system/`, then `sudo systemctl daemon-reload` and `sudo systemctl enable --now iot-collector`.

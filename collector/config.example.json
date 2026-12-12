@@ -1,0 +1,67 @@
+{
+  "availability": {
+    "enabled": true,
+    "check_interval_seconds": 5,
+    "startup_grace_seconds": 60
+  },
+  "listener": {
+    "address": "0.0.0.0",
+    "port": 8090
+  },
+  "influxdb": {
+    "enabled": true,
+    "url": "http://127.0.0.1:8086",
+    "database": "iot",
+    "retention_policy": "telemetry",
+    "event_retention_policy": "events",
+    "timeout_seconds": 3
+  },
+  "defaults": {
+    "write_interval_seconds": 5,
+    "offline_timeout_seconds": 30
+  },
+  "devices": {
+    "presence-01": {
+      "enabled": true,
+      "type": "presence",
+      "measurement": "presence",
+      "description": "Example presence radar",
+      "grafana_url": "",
+      "api_key_env": "IOT_KEY_PRESENCE_01",
+      "write_interval_seconds": 5,
+      "offline_timeout_seconds": 30,
+      "availability_alerts": {
+        "offline": true,
+        "recovery": true,
+        "sensor_degraded": true,
+        "sensor_recovered": true,
+        "reboot": false,
+        "webhook_env": "DISCORD_IOT_WEBHOOK"
+      },
+      "alerts": [
+        {
+          "id": "presence_detected",
+          "cooldown_seconds": 0,
+          "enabled": true,
+          "field": "zone_presence",
+          "condition": "rising_edge",
+          "severity": "warning",
+          "title": "Example Presence Detected",
+          "message": "Movement or stationary presence detected in the monitored example zone.",
+          "webhook_env": "DISCORD_IOT_WEBHOOK"
+        },
+        {
+          "id": "presence_cleared",
+          "enabled": false,
+          "field": "zone_presence",
+          "condition": "falling_edge",
+          "severity": "info",
+          "cooldown_seconds": 0,
+          "title": "Example Zone Clear",
+          "message": "The monitored example zone is now unoccupied.",
+          "webhook_env": "DISCORD_IOT_WEBHOOK"
+        }
+      ]
+    }
+  }
+}

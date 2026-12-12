@@ -1,0 +1,16 @@
+**/.env
+**/config.json
+**/secrets.h
+**/venv/
+**/.venv/
+**/__pycache__/
+**/data/
+**/logs/
+*.db*
+*.sqlite*
+*.log
+*.pcap*
+*.bin
+*.elf
+.DS_Store
+*.py[cod]

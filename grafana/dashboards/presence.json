@@ -1,0 +1,2135 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_IOT",
+      "label": "IoT InfluxDB",
+      "type": "datasource",
+      "pluginId": "influxdb",
+      "pluginName": "InfluxDB"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "datasource",
+      "id": "influxdb",
+      "name": "InfluxDB",
+      "version": ""
+    }
+  ],
+  "id": null,
+  "uid": "iot-presence-v1",
+  "title": "IoT | Presence Sensor",
+  "tags": [
+    "iot",
+    "presence"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "5s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "device_id",
+        "label": "Presence sensor",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS_IOT}"
+        },
+        "query": "SHOW TAG VALUES FROM \"telemetry\".\"presence\" WITH KEY = \"device_id\"",
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {},
+        "options": [],
+        "sort": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Last reported zone state",
+      "description": "Last reported zone state within 30 seconds. Not authoritative unless sensor health, zone validity and connectivity are also healthy.",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "",
+          "query": "SELECT \"zone_presence\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND time > now() - 30s ORDER BY time DESC LIMIT 1",
+          "rawQuery": true,
+          "resultFormat": "table",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "false": {
+                  "text": "Clear",
+                  "color": "green"
+                },
+                "true": {
+                  "text": "Occupied",
+                  "color": "orange"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Unknown",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^zone_presence$/",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 2,
+      "title": "Sensor health",
+      "description": "",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "",
+          "query": "SELECT \"sensor_healthy\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND time > now() - 30s ORDER BY time DESC LIMIT 1",
+          "rawQuery": true,
+          "resultFormat": "table",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "false": {
+                  "text": "Degraded",
+                  "color": "red"
+                },
+                "true": {
+                  "text": "Healthy",
+                  "color": "green"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Unknown",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^sensor_healthy$/",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 3,
+      "title": "Zone validity",
+      "description": "",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "",
+          "query": "SELECT \"zone_valid\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND time > now() - 30s ORDER BY time DESC LIMIT 1",
+          "rawQuery": true,
+          "resultFormat": "table",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "false": {
+                  "text": "Invalid",
+                  "color": "red"
+                },
+                "true": {
+                  "text": "Valid",
+                  "color": "green"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Unknown",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^zone_valid$/",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 4,
+      "title": "Device connectivity",
+      "description": "No sample in last 30 seconds displays Unknown; not a direct collector heartbeat probe.",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "",
+          "query": "SELECT \"online\" FROM \"telemetry\".\"device_health\" WHERE \"device_id\" = '$device_id' AND time > now() - 30s ORDER BY time DESC LIMIT 1",
+          "rawQuery": true,
+          "resultFormat": "table",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "false": {
+                  "text": "Offline",
+                  "color": "red"
+                },
+                "true": {
+                  "text": "Online",
+                  "color": "green"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Unknown",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^online$/",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 5,
+      "title": "Presence and validity timeline",
+      "description": "Interpret zone presence alongside validity and health. Missing data is not clear.",
+      "type": "state-timeline",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 6
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "Zone presence",
+          "query": "SELECT \"zone_presence\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        },
+        {
+          "alias": "Raw presence",
+          "query": "SELECT \"raw_presence\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        },
+        {
+          "alias": "Zone valid",
+          "query": "SELECT \"zone_valid\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "C",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        },
+        {
+          "alias": "Sensor healthy",
+          "query": "SELECT \"sensor_healthy\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "D",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "false": {
+                  "text": "False",
+                  "color": "gray"
+                },
+                "true": {
+                  "text": "True",
+                  "color": "green"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Unknown",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "fillOpacity": 70,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineWidth": 0,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "alignValue": "left",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "showValue": "auto",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Target distance",
+      "description": "Zero raw distance is displayed as 800 cm (no target), not a physical measurement. Dashed 450 cm reference is illustrative; match it to your firmware zone settings.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "",
+          "query": "SELECT\n  \"moving_distance_cm\" + 800 * FLOOR(\n    1.0 / (\"moving_distance_cm\" + 1)\n  ) AS \"Moving target\",\n  \"stationary_distance_cm\" + 800 * FLOOR(\n    1.0 / (\"stationary_distance_cm\" + 1)\n  ) AS \"Stationary target\"\nFROM \"telemetry\".\"presence\"\nWHERE\n  (\"device_id\" =~ /^$device_id$/)\n  AND \"sensor_healthy\" = true\n  AND \"zone_valid\" = true\n  AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "lengthcm",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "red"
+              },
+              {
+                "value": 450,
+                "color": "transparent"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic",
+            "seriesBy": "max"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.9,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 1,
+            "pointSize": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "always",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Detection energy",
+      "description": "",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 10,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "Moving",
+          "query": "SELECT \"moving_energy\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        },
+        {
+          "alias": "Stationary",
+          "query": "SELECT \"stationary_energy\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Presence duration",
+      "description": "",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "Duration",
+          "query": "SELECT \"presence_duration_seconds\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Presence event counter",
+      "description": "Cumulative counter resets on reboot.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "Events since boot",
+          "query": "SELECT \"presence_event_count\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "WiFi signal strength",
+      "description": "",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "RSSI",
+          "query": "SELECT \"wifi_rssi\" FROM \"telemetry\".\"device_health\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "HTTP latency",
+      "description": "",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "Latest",
+          "query": "SELECT \"last_http_ms\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        },
+        {
+          "alias": "Maximum since boot",
+          "query": "SELECT \"max_http_ms\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "HTTP deliveries and failures",
+      "description": "Cumulative counters since boot, not rates.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "Successful",
+          "query": "SELECT \"http_sent\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        },
+        {
+          "alias": "Failed",
+          "query": "SELECT \"http_failures\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "Event queue",
+      "description": "",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "Queued",
+          "query": "SELECT \"queued_transitions\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        },
+        {
+          "alias": "Dropped since boot",
+          "query": "SELECT \"dropped_transitions\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "title": "Free heap",
+      "description": "",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "Free heap",
+          "query": "SELECT \"free_heap_bytes\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "title": "Maximum radar loop interval",
+      "description": "",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 39,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "Maximum since boot",
+          "query": "SELECT \"max_radar_loop_us\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "\u00b5s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "title": "Network recovery counters",
+      "description": "",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "Disconnects",
+          "query": "SELECT \"wifi_disconnects\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        },
+        {
+          "alias": "Reconnects",
+          "query": "SELECT \"wifi_reconnects\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        },
+        {
+          "alias": "Interface restarts",
+          "query": "SELECT \"wifi_restarts\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "C",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        },
+        {
+          "alias": "Watchdog reboots",
+          "query": "SELECT \"watchdog_reboots\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "D",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "title": "Device uptime",
+      "description": "",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 46,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "Uptime",
+          "query": "SELECT \"uptime_seconds\" FROM \"telemetry\".\"device_health\" WHERE \"device_id\" = '$device_id' AND $timeFilter",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "title": "Firmware version",
+      "description": "",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "",
+          "query": "SELECT \"firmware_version\" FROM \"telemetry\".\"device_health\" WHERE \"device_id\" = '$device_id' AND time > now() - 30s ORDER BY time DESC LIMIT 1",
+          "rawQuery": true,
+          "resultFormat": "table",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^firmware_version$/",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 19,
+      "title": "WiFi channel",
+      "description": "",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 53,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "",
+          "query": "SELECT \"wifi_channel\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND time > now() - 30s ORDER BY time DESC LIMIT 1",
+          "rawQuery": true,
+          "resultFormat": "table",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^wifi_channel$/",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 20,
+      "title": "Access point BSSID",
+      "description": "",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 53,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "",
+          "query": "SELECT \"wifi_bssid\" FROM \"telemetry\".\"presence\" WHERE \"device_id\" = '$device_id' AND time > now() - 30s ORDER BY time DESC LIMIT 1",
+          "rawQuery": true,
+          "resultFormat": "table",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^wifi_bssid$/",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 21,
+      "title": "Historical events",
+      "description": "Up to 200 latest events in selected time range. Field layout depends on event type.",
+      "type": "table",
+      "gridPos": {
+        "x": 0,
+        "y": 57,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "alias": "",
+          "query": "SELECT * FROM \"events\".\"events\" WHERE \"device_id\" = '$device_id' AND $timeFilter ORDER BY time DESC LIMIT 200",
+          "rawQuery": true,
+          "resultFormat": "table",
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "hide": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "zebraStriping": false
+      }
+    }
+  ],
+  "editable": true,
+  "annotations": {
+    "list": []
+  }
+}

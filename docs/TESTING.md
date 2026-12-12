@@ -1,0 +1,3 @@
+# Testing
+
+From collector/ with dependencies installed, run `python -m unittest -v test_release`. Tests cover capacity, rollback, retired boot tracking, notification dependency quarantine and mocked Discord rate limiting. For integration testing use a dedicated test device, verify accepted/duplicate behavior, stop InfluxDB in a disposable environment, observe queue growth, restore it and verify drain. Test Discord failure and recovery, stale boots, capacity, backup restore and device offline/recovery before production reliance. Earlier releases were exercised with real InfluxDB outages; full v1.0.0 failure qualification is not complete. Never simulate a device using a live device ID.

@@ -1,0 +1,19 @@
+[Unit]
+Description=IoT Telemetry Collector
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=iot
+Group=iot
+WorkingDirectory=/home/iot
+EnvironmentFile=/home/iot/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/iot/venv/bin/uvicorn collector:app --host 0.0.0.0 --port 8090 --no-access-log --timeout-keep-alive 5 --timeout-graceful-shutdown 15
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+UMask=0077
+[Install]
+WantedBy=multi-user.target

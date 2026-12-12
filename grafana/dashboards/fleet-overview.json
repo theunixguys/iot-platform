@@ -1,0 +1,710 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_IOT",
+      "label": "IoT InfluxDB",
+      "type": "datasource",
+      "pluginId": "influxdb",
+      "pluginName": "InfluxDB"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "datasource",
+      "id": "influxdb",
+      "name": "InfluxDB",
+      "version": ""
+    }
+  ],
+  "id": null,
+  "uid": "iot-fleet-v1",
+  "title": "IoT Fleet Overview",
+  "tags": [
+    "iot",
+    "fleet"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "device_id",
+        "label": "Devices",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS_IOT}"
+        },
+        "query": "SHOW TAG VALUES FROM \"events\".\"device_availability\" WITH KEY = \"device_id\"",
+        "refresh": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "sort": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Last recorded connectivity",
+      "type": "stat",
+      "description": "Persistent last transition; not proof of current connectivity.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "rawQuery": true,
+          "query": "SELECT \"device_state_code\" FROM \"events\".\"device_availability\" WHERE \"device_id\" =~ /^${device_id:regex}$/ GROUP BY \"device_id\", \"device_type\" ORDER BY time DESC LIMIT 1",
+          "resultFormat": "table",
+          "alias": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {},
+          "noValue": "Unknown",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unknown",
+                  "color": "gray"
+                },
+                "1": {
+                  "text": "Online",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "Offline",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "displayName": "${__field.labels.device_id}",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "gray",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^device_state_code$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Last recorded sensor health",
+      "type": "stat",
+      "description": "Persistent last transition; compare with recent heartbeat.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "rawQuery": true,
+          "query": "SELECT \"sensor_state_code\" FROM \"events\".\"device_availability\" WHERE \"device_id\" =~ /^${device_id:regex}$/ GROUP BY \"device_id\", \"device_type\" ORDER BY time DESC LIMIT 1",
+          "resultFormat": "table",
+          "alias": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {},
+          "noValue": "Unknown",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unknown",
+                  "color": "gray"
+                },
+                "1": {
+                  "text": "Healthy",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "Degraded",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "displayName": "${__field.labels.device_id}",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "gray",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^sensor_state_code$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Recent connectivity (30s)",
+      "type": "stat",
+      "description": "Missing data means unknown, not online.",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "rawQuery": true,
+          "query": "SELECT \"online\" FROM \"telemetry\".\"device_health\" WHERE \"device_id\" =~ /^${device_id:regex}$/ AND time > now() - 30s GROUP BY \"device_id\", \"device_type\" ORDER BY time DESC LIMIT 1",
+          "resultFormat": "table",
+          "alias": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {},
+          "noValue": "Unknown",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "true": {
+                  "text": "Online",
+                  "color": "green"
+                },
+                "false": {
+                  "text": "Offline",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "displayName": "${__field.labels.device_id}",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "gray",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^online$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Recent WiFi RSSI",
+      "type": "stat",
+      "description": "Only recent samples.",
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "rawQuery": true,
+          "query": "SELECT \"wifi_rssi\" FROM \"telemetry\".\"device_health\" WHERE \"device_id\" =~ /^${device_id:regex}$/ AND time > now() - 30s GROUP BY \"device_id\", \"device_type\" ORDER BY time DESC LIMIT 1",
+          "resultFormat": "table",
+          "alias": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "custom": {},
+          "noValue": "Unknown",
+          "mappings": [],
+          "displayName": "${__field.labels.device_id}",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "gray",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^wifi_rssi$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Persistent device inventory",
+      "type": "table",
+      "description": "Latest recorded transition per device. Time is transition time, not heartbeat.",
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "rawQuery": true,
+          "query": "SELECT \"device_state\", \"sensor_state\", \"offline_count\", \"degraded_count\" FROM \"events\".\"device_availability\" WHERE \"device_id\" =~ /^${device_id:regex}$/ GROUP BY \"device_id\", \"device_type\" ORDER BY time DESC LIMIT 1",
+          "resultFormat": "table",
+          "alias": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {},
+          "noValue": "Unknown"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "uptime_seconds"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "wifi_rssi"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dBm"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Last reported device telemetry",
+      "type": "table",
+      "description": "Last retained telemetry per device, possibly stale. Time is last stored sample, not exact heartbeat.",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "rawQuery": true,
+          "query": "SELECT \"online\", \"firmware_version\", \"uptime_seconds\", \"wifi_rssi\", \"boot_id\" FROM \"telemetry\".\"device_health\" WHERE \"device_id\" =~ /^${device_id:regex}$/ GROUP BY \"device_id\", \"device_type\" ORDER BY time DESC LIMIT 1",
+          "resultFormat": "table",
+          "alias": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {},
+          "noValue": "Unknown"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "uptime_seconds"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "wifi_rssi"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dBm"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Connectivity transitions",
+      "type": "state-timeline",
+      "description": "Transition samples only; a quiet interval may have no samples. See persistent state above.",
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "rawQuery": true,
+          "query": "SELECT \"device_state_code\" FROM \"events\".\"device_availability\" WHERE \"device_id\" =~ /^${device_id:regex}$/ AND $timeFilter GROUP BY \"device_id\", \"device_type\"",
+          "resultFormat": "time_series",
+          "alias": "$tag_device_id"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "spanNulls": false
+          },
+          "noValue": "Unknown",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unknown",
+                  "color": "gray"
+                },
+                "1": {
+                  "text": "Online",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "Offline",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "auto",
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Sensor health transitions",
+      "type": "state-timeline",
+      "description": "Transition samples only; a quiet interval may have no samples. See persistent state above.",
+      "gridPos": {
+        "x": 12,
+        "y": 26,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "rawQuery": true,
+          "query": "SELECT \"sensor_state_code\" FROM \"events\".\"device_availability\" WHERE \"device_id\" =~ /^${device_id:regex}$/ AND $timeFilter GROUP BY \"device_id\", \"device_type\"",
+          "resultFormat": "time_series",
+          "alias": "$tag_device_id"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "spanNulls": false
+          },
+          "noValue": "Unknown",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unknown",
+                  "color": "gray"
+                },
+                "1": {
+                  "text": "Healthy",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "Degraded",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "auto",
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Availability event history",
+      "type": "table",
+      "description": "Latest 200 transitions in selected range.",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_IOT}"
+          },
+          "rawQuery": true,
+          "query": "SELECT * FROM \"events\".\"device_availability\" WHERE \"device_id\" =~ /^${device_id:regex}$/ AND $timeFilter ORDER BY time DESC LIMIT 200",
+          "resultFormat": "table",
+          "alias": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {},
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      }
+    }
+  ],
+  "editable": true,
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Presence sensor detail",
+      "type": "link",
+      "url": "/d/iot-presence-v1",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "Collector operations",
+      "type": "link",
+      "url": "/d/iot-collector-v1",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ]
+}

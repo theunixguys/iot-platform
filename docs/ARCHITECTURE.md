@@ -1,0 +1,3 @@
+# Architecture
+
+Sensors sample locally and push ordered boot/sequence envelopes to the collector. The collector validates identity and schema, commits state and delivery work atomically to SQLite, and returns acceptance independently of downstream delivery. Workers deliver InfluxDB points and Discord notifications; notification dependencies prevent alerts for quarantined telemetry. Availability and health monitoring distinguish missing data from clear presence. Grafana reads InfluxDB. The device transition queue is RAM-only; collector delivery is not exactly once. HTTP is plaintext on trusted networks. See SENSOR_INTEGRATION.md and RELEASE_NOTES.md for precise semantics.
