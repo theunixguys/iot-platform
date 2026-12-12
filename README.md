@@ -17,4 +17,4 @@ Collector 1.0.0, radar firmware 0.5.0, protocol schema 1. Includes per-device au
 
 Start with [installation](docs/INSTALLATION.md), [configuration](docs/CONFIGURATION.md), [sensor integration](docs/SENSOR_INTEGRATION.md), [operations](docs/OPERATIONS.md), and [testing](docs/TESTING.md). See [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md).
 
-Intended license: PolyForm Noncommercial 1.0.0. See LICENSE-PENDING.md. Do not publish this staging bundle until the official license is installed and the release checks are complete.
+Licensed under the PolyForm Noncommercial License 1.0.0. See [LICENSE](LICENSE) for details.

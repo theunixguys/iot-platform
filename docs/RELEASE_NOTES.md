@@ -1,4 +1,4 @@
-# Collector 1.0.0 release candidate
+# Collector 1.0.0 release notes
 
 Eight original modules plus offline dead-letter utility, tests and integration specification. Existing config.json, .env, database, systemd unit and dependencies stay in place. No API security or firmware changes.
 
